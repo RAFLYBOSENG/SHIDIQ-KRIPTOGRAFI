@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Cipher Lab{% endblock %}</title>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+      html { scroll-behavior: smooth; }
+      section { scroll-margin-top: 100px; padding-top: 20px; padding-bottom: 20px; border-bottom: 2px dashed var(--border-color); }
+      section:last-child { border-bottom: none; }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar" style="position: sticky; top: 0; z-index: 999;">
+      <a class="nav-brand" href="/">✨ Cipher Lab</a>
+      
+      <ul class="nav-links">
+        <li><a href="#caesar" class="{% if active_tab == 'caesar' %}active{% endif %}">Caesar</a></li>
+        <li><a href="#vigenere" class="{% if active_tab == 'vigenere' %}active{% endif %}">Vigenere</a></li>
+        <li><a href="#affine" class="{% if active_tab == 'affine' %}active{% endif %}">Affine</a></li>
+        <li><a href="#hill" class="{% if active_tab == 'hill' %}active{% endif %}">Hill</a></li>
+        <li><a href="#playfair" class="{% if active_tab == 'playfair' %}active{% endif %}">Playfair</a></li>
+      </ul>
+      
+      <div class="nav-actions">
+        <button class="btn-icon" id="history-toggle" aria-label="History">
+          <i class="bi bi-clock-history"></i>
+          {% if session.get('history') %}
+          <span class="badge"></span>
+          {% endif %}
+        </button>
+        <button id="theme-toggle" class="btn-icon" aria-label="Toggle Theme">
+          <i class="bi bi-moon-stars-fill" id="theme-icon"></i>
+        </button>
+      </div>
+    </nav>
+
+    <main class="container">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Custom Sidebar for History -->
+    <div class="sidebar" id="historySidebar">
+      <div class="sidebar-header">
+        <h3><i class="bi bi-clock-history"></i> Aktivitas Terakhir</h3>
+        <button class="sidebar-close" id="history-close">&times;</button>
+      </div>
+      <div class="sidebar-content">
+        {% if session.get('history') %}
+          {% for item in session.history %}
+          <div class="history-item">
+            <h4>{{ item.algorithm }}</h4>
+            <p><strong>In:</strong> {{ item.input }}</p>
+            <p><strong>Key:</strong> {{ item.key }}</p>
+            <p><strong>Out:</strong> <span class="text-success">{{ item.result }}</span></p>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="text-center mt-4" style="color: var(--secondary-text);">
+            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+            <p class="mt-4">Belum ada aktivitas enkripsi.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <script>
+      // Theme Toggle Logic
+      const htmlElement = document.documentElement;
+      const toggleButton = document.getElementById("theme-toggle");
+      const themeIcon = document.getElementById("theme-icon");
+      
+      const updateThemeUI = (theme) => {
+        htmlElement.setAttribute("data-theme", theme);
+        if (theme === "dark") {
+          themeIcon.className = "bi bi-sun-fill";
+        } else {
+          themeIcon.className = "bi bi-moon-stars-fill";
+        }
+      };
+
+      const savedTheme = localStorage.getItem("theme") || "light";
+      updateThemeUI(savedTheme);
+
+      toggleButton.addEventListener("click", () => {
+        const currentTheme = htmlElement.getAttribute("data-theme");
+        const nextTheme = currentTheme === "light" ? "dark" : "light";
+        localStorage.setItem("theme", nextTheme);
+        updateThemeUI(nextTheme);
+      });
+
+      // Sidebar Logic
+      const historyToggle = document.getElementById('history-toggle');
+      const historyClose = document.getElementById('history-close');
+      const sidebar = document.getElementById('historySidebar');
+
+      historyToggle.addEventListener('click', () => {
+        sidebar.classList.add('open');
+      });
+
+      historyClose.addEventListener('click', () => {
+        sidebar.classList.remove('open');
+      });
+
+      // Accordion Logic
+      document.addEventListener('click', (e) => {
+        if(e.target.closest('.accordion-header')) {
+          const header = e.target.closest('.accordion-header');
+          const body = header.nextElementSibling;
+          body.classList.toggle('show');
+        }
+      });
+      
+      // Auto-scroll to active tab on load
+      {% if active_tab %}
+      window.onload = () => {
+        const target = document.getElementById('{{ active_tab }}');
+        if(target) {
+            target.scrollIntoView();
+        }
+      };
+      {% endif %}
+    </script>
+  </body>
+</html>
